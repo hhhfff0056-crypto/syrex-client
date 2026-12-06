@@ -61,7 +61,8 @@ const Navbar = () => {
     };
   }, []);
 
-  const telegramLink = 'https://t.me/+EkTnnFIbiIhhZWUx';
+  const telegramLink = 'https://t.me/perexod_syrex';
+  const discordLink = 'https://discord.gg/Y4GaYTtdA';
   const telegramIcon = <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.944 4.666c.233-1.094-.395-1.522-1.293-1.188L2.397 10.52c-1.246.486-1.228 1.18-.227 1.487l4.684 1.462 1.81 5.614c.222.613.112.856.756.856.497 0 .716-.226.994-.494l2.39-2.326 4.97 3.674c.915.505 1.575.244 1.803-.85L21.944 4.666ZM7.59 13.132l10.963-6.916c.548-.332 1.052-.154.64.212L10.08 14.65l-.354 3.763-2.136-5.281Z"/></svg>;
 
   const navItems = [
@@ -126,6 +127,7 @@ const Navbar = () => {
 
         <div className="nav-right-actions">
           <a href={telegramLink} target="_blank" rel="noopener noreferrer" aria-label="Telegram Syrex" title="Telegram Syrex" className="theme-toggle" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "inherit" }}>{telegramIcon}</a>
+          <a href={discordLink} target="_blank" rel="noopener noreferrer" aria-label="Discord Syrex" title="Discord Syrex" className="theme-toggle" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "inherit" }}><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4a19.8 19.8 0 0 0-4.9-1.5.1.1 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.2 18.2 0 0 0-5.49 0c-.16-.39-.4-.87-.62-1.25a.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.88 1.5.07.07 0 0 0-.03.03C.9 8.4.05 12.94.47 17.42a.08.08 0 0 0 .03.06c2.05 1.5 4.04 2.42 5.99 3.03a.08.08 0 0 0 .08-.03c.46-.63.88-1.3 1.23-2a.08.08 0 0 0-.04-.1 12.3 12.3 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.34-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.23 1.99a.08.08 0 0 0 .08.03c1.96-.61 3.95-1.52 6-3.03a.08.08 0 0 0 .03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42 2.18 1.1 2.16 2.42c0 1.33-.95 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42 2.18 1.1 2.16 2.42c0 1.33-.95 2.42-2.16 2.42Z"/></svg></a>
           <button
             className="theme-toggle"
             type="button"
