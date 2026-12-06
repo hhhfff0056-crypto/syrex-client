@@ -8,32 +8,30 @@ import { cosmeticsRequest } from '../services/cosmeticsApi';
 import { cosmeticSections } from '../data/syrexCosmetics';
 import './Cosmetics.css';
 
-// Authentic 128x128 in-client renders from assets/syrux/cosmetics/*/<id>/preview.png.
-// Sprite rows: wings, hats, pets, bodywear. The server IDs remain unchanged.
-const previewIds = {
-  wings: [25, 61, 62, 63, 64, 65, 82, 86, 91, 99, 123, 124, 136],
-  hat: [48, 49, 50, 53, 57, 80, 88, 92, 96, 97, 98],
-  pet: [45, 46, 47, 81, 84, 90, 93, 126, 132, 133, 134, 135],
-  bodywear: [36, 37, 38, 39, 40, 41, 42, 43, 44, 95, 137]
+// Categories and IDs come directly from the current bundled client catalog.
+const categoryIcons = {
+  wings: Feather,
+  hat: Crown,
+  mask: ShieldCheck,
+  bodywear: Backpack,
+  pet: PawPrint,
+  ears: Sparkles,
+  tail: Sparkles,
+  head: Sparkles,
+  paws: PawPrint,
+  stockings: ShieldCheck
 };
 
-const tabs = [
-  { key: 'wings', title: 'Крылья', Icon: Feather },
-  { key: 'hat', title: 'Головной убор', Icon: Crown },
-  { key: 'pet', title: 'Питомец', Icon: PawPrint },
-  { key: 'bodywear', title: 'Рюкзак', Icon: Backpack }
-];
-
-const gallery = Object.fromEntries(tabs.map((tab, row) => {
-  const source = cosmeticSections.find(section => section.key === tab.key);
-  const labels = new Map((source?.options || []).map(option => [option.id, option.name]));
-  const entries = previewIds[tab.key].map((id, column) => ({
-    id, column, row, name: labels.get(id) || 'Косметика #' + id
-  }));
-  return [tab.key, entries];
+const tabs = cosmeticSections.map(section => ({
+  key: section.key,
+  title: section.title,
+  Icon: categoryIcons[section.key] || Sparkles
 }));
 
-const spriteUrl = import.meta.env.BASE_URL + 'cosmetics/syrex-preview-atlas.webp';
+const gallery = Object.fromEntries(tabs.map(tab => {
+  const source = cosmeticSections.find(section => section.key === tab.key);
+  return [tab.key, source?.options || []];
+}));
 
 export default function Cosmetics() {
   const navigate = useNavigate();
@@ -99,6 +97,7 @@ export default function Cosmetics() {
   const currentItems = gallery[activeTab] || [];
   const selectedId = equipped[activeTab];
   const selectedOption = currentItems.find(item => item.id === selectedId);
+  const ItemIcon = currentTab.Icon;
 
   return (
     <main className="syrex-cosmetics">
@@ -148,7 +147,7 @@ export default function Cosmetics() {
             <div className="syrex-gallery-heading">
               <div>
                 <h2>{currentTab.title}</h2>
-                <p>{currentItems.length} вариантов из оригинальных файлов Syrex</p>
+                <p>{currentItems.length} вариантов из актуального каталога Syrex</p>
               </div>
               <button
                 type="button"
@@ -177,12 +176,10 @@ export default function Cosmetics() {
                       <div
                         className="syrex-gallery-preview"
                         role="img"
-                        aria-label={'Внешний вид: ' + item.name}
-                        style={{
-                          backgroundImage: 'url("' + spriteUrl + '")',
-                          backgroundPosition: (-item.column * 128) + 'px ' + (-item.row * 128) + 'px'
-                        }}
-                      />
+                        aria-label={'Категория косметики: ' + currentTab.title}
+                      >
+                        <ItemIcon size={45} strokeWidth={1.35} />
+                      </div>
                       {selected && <span className="syrex-gallery-selected"><Check size={13}/> Надето</span>}
                     </div>
                     <div className="syrex-gallery-card-footer">
@@ -213,8 +210,7 @@ export default function Cosmetics() {
         {error && <p className="syrex-cosmetics-error" role="alert">{error}</p>}
         {notice && <p className="syrex-cosmetics-success" role="status">{notice}</p>}
         <p className="syrex-cosmetics-foot">
-          Превью взяты из ресурсов клиента Syrex. Это изображения игровых 3D-моделей, а не текстурные развёртки.
-          Косметика синхронизируется через аккаунт и отображается другим игрокам только с совместимым клиентом.
+          Каталог синхронизирован с текущими ресурсами клиента Syrex 1.21.11. Косметика синхронизируется через аккаунт и отображается другим игрокам только с совместимым клиентом.
         </p>
       </div>
     </main>
