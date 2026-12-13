@@ -325,7 +325,7 @@ Deno.serve(async (req: Request) => {
           const visible = site?.show_online !== false;
           const lastSeen = [site?.last_seen_at, game?.last_seen_at].filter(Boolean).sort().reverse()[0] || null;
           return {
-            id: entry.id, uid: uidMap.get(entry.id) ?? null,
+            id: entry.id, isSelf: entry.id === user.id, uid: uidMap.get(entry.id) ?? null,
             username: String(entry.user_metadata?.username || entry.email?.split("@")[0] || "User").slice(0, 80),
             email: entry.email || "", role, createdAt: entry.created_at,
             online: visible && Boolean(siteActive || gameActive),
@@ -348,18 +348,18 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "admin-reset-device") {
-      // HWID resets are restricted to DEV and never target privileged accounts.
+      // Only DEV/DEVELOPER may reset bindings. They may reset their own
+      // device and ADMIN accounts, but cannot reset another developer.
       if (!isDeveloper) return respond({ error: "Только DEV может сбрасывать HWID." }, 403);
       const target = typeof payload.userId === "string" ? payload.userId : "";
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(target)) {
         return respond({ error: "Неверный идентификатор пользователя." }, 400);
       }
-      if (target === user.id) return respond({ error: "Нельзя сбросить собственный HWID." }, 403);
       const { data: targetData, error: targetError } = await admin.auth.admin.getUserById(target);
       if (targetError || !targetData?.user) return respond({ error: "Аккаунт не найден." }, 404);
       const targetRole = String(targetData.user.app_metadata?.role || "").toUpperCase();
-      if (["ADMIN", "DEV", "DEVELOPER"].includes(targetRole)) {
-        return respond({ error: "Нельзя сбрасывать HWID привилегированного аккаунта." }, 403);
+      if (["DEV", "DEVELOPER"].includes(targetRole) && target !== user.id) {
+        return respond({ error: "Нельзя сбрасывать HWID другого разработчика." }, 403);
       }
       const { error: deleteError } = await admin.from("syrex_device_bindings")
         .delete().eq("user_id", target);
