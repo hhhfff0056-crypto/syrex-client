@@ -348,12 +348,15 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "admin-reset-device") {
-      // Only DEV/DEVELOPER may reset bindings. They may reset their own
-      // device and ADMIN accounts, but cannot reset another developer.
-      if (!isDeveloper) return respond({ error: "Только DEV может сбрасывать HWID." }, 403);
+      // DEV may reset any account except another developer. ADMIN may reset
+      // only their own device. Permissions are based on server-verified app_metadata.
+      if (!isAdmin) return respond({ error: "Нет прав для сброса HWID." }, 403);
       const target = typeof payload.userId === "string" ? payload.userId : "";
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(target)) {
         return respond({ error: "Неверный идентификатор пользователя." }, 400);
+      }
+      if (!isDeveloper && target !== user.id) {
+        return respond({ error: "ADMIN может сбрасывать только собственный HWID." }, 403);
       }
       const { data: targetData, error: targetError } = await admin.auth.admin.getUserById(target);
       if (targetError || !targetData?.user) return respond({ error: "Аккаунт не найден." }, 404);
@@ -364,7 +367,7 @@ Deno.serve(async (req: Request) => {
       const { error: deleteError } = await admin.from("syrex_device_bindings")
         .delete().eq("user_id", target);
       if (deleteError) throw deleteError;
-      return respond({ success: true });
+      return respond({ success: true, resetUserId: target });
     }
 
     if (action === "admin-subscription") {
