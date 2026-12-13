@@ -135,7 +135,7 @@ Deno.serve(async (req: Request) => {
     const limits: Record<string, [number, number]> = {
       status: [120, 60], download: [15, 60], "download-free": [30, 60],
       redeem: [8, 600], generate: [10, 600], history: [45, 60],
-      "admin-users": [30, 60], "admin-subscription": [15, 60], "admin-reset-device": [10, 60],
+      "admin-users": [120, 60], "admin-subscription": [15, 60], "admin-reset-device": [10, 60],
       "presence": [6, 60], "online-users": [10, 60],
       "presence-visibility": [6, 60], "presence-offline": [6, 60], "server-visibility": [6, 60]
     };
