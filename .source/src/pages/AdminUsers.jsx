@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, Users, Search, ArrowLeft, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
-import { listAdminUsers, manageAdminSubscription } from '../services/licenseApi';
+import { ShieldCheck, Users, Search, ArrowLeft, ChevronLeft, ChevronRight, RefreshCw, RotateCcw } from 'lucide-react';
+import { listAdminUsers, manageAdminSubscription, resetAdminHwid } from '../services/licenseApi';
 import './AdminUsers.css';
 
 const formatDate = (value) => value ? new Date(value).toLocaleDateString('ru-RU') : 'Бессрочно';
@@ -67,6 +67,23 @@ export default function AdminUsers() {
     }
   };
 
+  const resetUserHwid = async (u) => {
+    if (!u.device) return;
+    if (!window.confirm('Сбросить HWID пользователя ' + u.username + '? При следующем запуске клиент привяжет новое устройство.')) return;
+    setBusy(u.id);
+    setError('');
+    setMessage('');
+    try {
+      await resetAdminHwid(u.id);
+      setMessage('HWID пользователя ' + u.username + ' сброшен. При следующем запуске будет выполнена новая привязка.');
+      await load(page);
+    } catch (err) {
+      setError(err.message || 'Не удалось сбросить HWID.');
+    } finally {
+      setBusy('');
+    }
+  };
+
   return <main className="syrex-admin-users">
     <div className="syrex-admin-users-inner">
       <button type="button" className="syrex-admin-back" onClick={() => navigate('/profile')}>
@@ -121,6 +138,7 @@ export default function AdminUsers() {
                   <button disabled={Boolean(busy)} onClick={() => changeSubscription(u, 'grant')}>Выдать Premium</button>
                   <button disabled={Boolean(busy)} onClick={() => changeSubscription(u, 'revoke')}>Отозвать</button>
                   {u.overrideMode && <button disabled={Boolean(busy)} onClick={() => changeSubscription(u, 'reset')}>Сбросить изменение</button>}
+                  {u.device && <button className="syrex-admin-hwid-reset" disabled={Boolean(busy)} onClick={() => resetUserHwid(u)}><RotateCcw size={14}/> Сбросить HWID</button>}
                 </>}
               </div>
             </div>;
