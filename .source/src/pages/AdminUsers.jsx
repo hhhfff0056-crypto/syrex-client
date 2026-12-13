@@ -68,7 +68,6 @@ export default function AdminUsers() {
   };
 
   const resetUserHwid = async (u) => {
-    if (!u.device) return;
     if (!window.confirm('Сбросить HWID пользователя ' + u.username + '? При следующем запуске клиент привяжет новое устройство.')) return;
     setBusy(u.id);
     setError('');
@@ -138,7 +137,7 @@ export default function AdminUsers() {
                   <button disabled={Boolean(busy)} onClick={() => changeSubscription(u, 'grant')}>Выдать Premium</button>
                   <button disabled={Boolean(busy)} onClick={() => changeSubscription(u, 'revoke')}>Отозвать</button>
                   {u.overrideMode && <button disabled={Boolean(busy)} onClick={() => changeSubscription(u, 'reset')}>Сбросить изменение</button>}
-                  {u.device && <button className="syrex-admin-hwid-reset" disabled={Boolean(busy)} onClick={() => resetUserHwid(u)}><RotateCcw size={14}/> Сбросить HWID</button>}
+                  <button className="syrex-admin-hwid-reset" disabled={Boolean(busy)} onClick={() => resetUserHwid(u)}><RotateCcw size={14}/> Сбросить HWID</button>
                 </>}
               </div>
             </div>;
