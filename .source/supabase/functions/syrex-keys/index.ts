@@ -135,7 +135,7 @@ Deno.serve(async (req: Request) => {
     const limits: Record<string, [number, number]> = {
       status: [120, 60], download: [15, 60], "download-free": [30, 60],
       redeem: [8, 600], generate: [10, 600], history: [45, 60],
-      "admin-users": [30, 60], "admin-subscription": [15, 60],
+      "admin-users": [30, 60], "admin-subscription": [15, 60], "admin-reset-device": [10, 60],
       "presence": [6, 60], "online-users": [10, 60],
       "presence-visibility": [6, 60], "presence-offline": [6, 60], "server-visibility": [6, 60]
     };
@@ -345,6 +345,26 @@ Deno.serve(async (req: Request) => {
         }),
         page, hasMore: users.length === 50
       });
+    }
+
+    if (action === "admin-reset-device") {
+      // HWID resets are restricted to DEV and never target privileged accounts.
+      if (!isDeveloper) return respond({ error: "Только DEV может сбрасывать HWID." }, 403);
+      const target = typeof payload.userId === "string" ? payload.userId : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(target)) {
+        return respond({ error: "Неверный идентификатор пользователя." }, 400);
+      }
+      if (target === user.id) return respond({ error: "Нельзя сбросить собственный HWID." }, 403);
+      const { data: targetData, error: targetError } = await admin.auth.admin.getUserById(target);
+      if (targetError || !targetData?.user) return respond({ error: "Аккаунт не найден." }, 404);
+      const targetRole = String(targetData.user.app_metadata?.role || "").toUpperCase();
+      if (["ADMIN", "DEV", "DEVELOPER"].includes(targetRole)) {
+        return respond({ error: "Нельзя сбрасывать HWID привилегированного аккаунта." }, 403);
+      }
+      const { error: deleteError } = await admin.from("syrex_device_bindings")
+        .delete().eq("user_id", target);
+      if (deleteError) throw deleteError;
+      return respond({ success: true });
     }
 
     if (action === "admin-subscription") {
