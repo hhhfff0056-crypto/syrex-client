@@ -138,8 +138,7 @@ export default function AdminUsers() {
                   <button disabled={Boolean(busy)} onClick={() => changeSubscription(u, 'revoke')}>Отозвать</button>
                   {u.overrideMode && <button disabled={Boolean(busy)} onClick={() => changeSubscription(u, 'reset')}>Сбросить изменение</button>}
                 </>}
-                {(!['DEV', 'DEVELOPER'].includes(String(u.role).toUpperCase()) || u.isSelf) &&
-                  <button className="syrex-admin-hwid-reset" disabled={Boolean(busy)} onClick={() => resetUserHwid(u)}><RotateCcw size={14}/> Сбросить HWID</button>}
+                <button className="syrex-admin-hwid-reset" disabled={Boolean(busy)} onClick={() => resetUserHwid(u)}><RotateCcw size={14}/> Сбросить HWID</button>
               </div>
             </div>;
           }) : <p className="syrex-admin-empty">Пользователи не найдены.</p>}
